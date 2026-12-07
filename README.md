@@ -89,9 +89,11 @@ To adapt the pipeline to a different command set, update the `SIGN_TO_LOCATION` 
 
 ---
 
-## Dataset & Exploratory Diagnostics
+## Dataset & Training Workflow
 
-Built from the Roboflow export **"Fingers Counting-04"** ([Kaggle Dataset](https://www.kaggle.com/datasets/mohamedaelkhateb05/fingers-count-detection-yolov8)), captured on a USB webcam at `640 × 480` and resized to `640 × 640` with normalized YOLO bounding-box annotations.
+The dataset was iteratively built, cleaned, and versioned in **Roboflow** across multiple revisions (`Fingers Counting-04`, 5,216 webcam images at `640 × 480` resized to `640 × 640`, 6 classes) to establish a reliable accuracy benchmark. 
+
+Once the Roboflow baseline accuracy was validated, the dataset was exported to **Kaggle** ([Fingers_Count_detection_YoloV8](https://www.kaggle.com/datasets/mohamedaelkhateb05/fingers-count-detection-yolov8)) to train a custom **YOLOv8n** model (`320 × 320` input) capable of matching Roboflow's detection accuracy while allowing full control over flip-safe augmentations and **NCNN** weight export for standalone local execution on a **Raspberry Pi 4 Model B**—eliminating cloud latency and internet dependency.
 
 | Metric | Value |
 | --- | --- |
@@ -136,11 +138,12 @@ The notebook executes end-to-end in 13 reproducible stages:
 
 ---
 
-## Export & Edge Deployment
+## Export & Local Raspberry Pi 4 Deployment
 
+- **NCNN (`weights/best_ncnn_model/`):** ARM-optimized inference graph (`.param` + `.bin`) exported specifically for low-latency CPU execution on the **Raspberry Pi 4 Model B**.
 - **ONNX (`weights/best.onnx`, 11.6 MB):** Cross-platform desktop verification.
-- **NCNN (`weights/best_ncnn_model/`):** Quantized/optimized graph for low-latency CPU inference on Raspberry Pi 4.
-- **Temporal Stability (`pi_inference.py`):** Filters detections at `conf >= 0.45` and requires a sign to persist across **20 consecutive frames (~1.5 s)** before publishing a room destination, preventing accidental triggers when a hand passes across the camera.
+- **Temporal Stability (`pi_inference.py`):** Runs completely offline on the Pi 4 webcam stream, filtering detections at `conf >= 0.45` and requiring a sign to hold steady across **20 consecutive frames (~1.5 s)** before publishing a navigation command so transient hand movements do not trigger false moves.
+
 ```bash
 pip install ultralytics opencv-python
 python pi_inference.py --model ./weights/best_ncnn_model --camera 0
