@@ -182,11 +182,15 @@ Fingers_Count_Detection/
 
 ## Notes and limitations
 
-- The image loader globs `*.jpg`, `*.png` and `*.jpeg` in lowercase only, so 1,078 files with an uppercase `.JPG` extension were skipped (5,216 in the export, 4,138 loaded). Adding `*.JPG` to the glob is a one line fix and would use the full export.
 - Validation and test both come from the same capture session. A second session, a different room, or a different webcam is the honest test of how far these numbers travel.
 - Each image holds about one hand, so the model is trained and evaluated on single-sign frames. Two hands in frame is untested.
 - The class registry in the notebook keeps a seventh `null` slot for safety, but the trained model has 6 classes and the Pi script drops anything outside 0 to 5.
 - Class accuracy in the report takes the highest confidence box per image. It is a read of the gesture, not a per-box mAP.
+## License and credits
+
+MIT, see [LICENSE](LICENSE).
+
+Dataset built with Roboflow and published on Kaggle. Vision module for the Elder Helper mobile robot project.
 
 ## License and credits
 
