@@ -6,121 +6,145 @@
 [![Ultralytics](https://img.shields.io/badge/Ultralytics-8.4.42-111F68)](https://github.com/ultralytics/ultralytics)
 [![PyTorch](https://img.shields.io/badge/PyTorch-2.10-EE4C2C?logo=pytorch&logoColor=white)](https://pytorch.org/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
-[![Last commit](https://img.shields.io/github/last-commit/MohamedElkhateb05/Fingers_Count_Detection_Dateset)](https://github.com/MohamedElkhateb05/Fingers_Count_Detection_Dateset)
+[![Last commit](https://img.shields.io/github/last-commit/MohamedElkhateb05/Fingers_Count_Detection)](https://github.com/MohamedElkhateb05/Fingers_Count_Detection)
 
-Six-class hand-sign detection from a webcam stream, trained on a 5,216-image Roboflow export and exported to NCNN for a Raspberry Pi 4.
+Six-class hand-sign detection (`0`–`5` raised fingers) from a webcam stream, trained on a 5,216-image Roboflow export and exported to **NCNN** and **ONNX** for edge deployment on a **Raspberry Pi 4**.
 
-This is the vision module of the **Elder Helper** mobile robot. A person shows a number on their fingers, the model finds the hand and reads the count, and that count becomes a command for the robot.
+This is the vision module of the **Elder Helper** mobile robot. A user shows a number on their fingers, the model localizes the hand and reads the count, and a 20-frame temporal filter translates that gesture into a stable robot navigation command.
 
 - **Notebook:** [kaggle.com/code/mohamedaelkhateb05/fingers-counter-vision-model](https://www.kaggle.com/code/mohamedaelkhateb05/fingers-counter-vision-model)
 - **Dataset:** [kaggle.com/datasets/mohamedaelkhateb05/fingers-count-detection-yolov8](https://www.kaggle.com/datasets/mohamedaelkhateb05/fingers-count-detection-yolov8)
 
+---
+
 ## Results
 
-YOLOv8n, 320 px input, 100 epochs (best at epoch 37) on 2x Tesla T4. The 20 minute 35 second version on Kaggle reproduces everything below.
+Trained with **YOLOv8n** (`320 × 320` input) for 100 epochs (best checkpoint at **epoch 37**) on **2× Tesla T4** GPUs (20 min 35 sec total runtime on Kaggle).
+
+### Overall Detection Metrics
 
 | Split | Images | Boxes | mAP@50 | mAP@50-95 | Precision | Recall |
 | --- | --- | --- | --- | --- | --- | --- |
-| Validation | 351 | 359 | 0.981 | 0.788 | 0.974 | 0.956 |
-| Test (held out) | 352 | 359 | **0.975** | **0.767** | 0.973 | 0.972 |
+| **Validation** | 351 | 359 | 0.981 | 0.788 | 0.974 | 0.956 |
+| **Test (held out)** | 352 | 359 | **0.975** | **0.767** | **0.973** | **0.972** |
 
-Per-class results on the test split, one box per image at confidence 0.25:
+### Per-Class Test Performance (Confidence ≥ 0.25)
 
-| Sign | Gesture | Precision | Recall | F1 | Test images |
+| Sign | Gesture | Precision | Recall | F1 | Test Images |
 | --- | --- | --- | --- | --- | --- |
-| 0 | Fist | 1.00 | 1.00 | 1.00 | 54 |
-| 1 | One finger | 0.97 | 0.99 | 0.98 | 67 |
-| 2 | Two fingers | 0.98 | 0.95 | 0.96 | 57 |
-| 3 | Three fingers | 0.98 | 0.98 | 0.98 | 58 |
-| 4 | Four fingers | 0.98 | 0.98 | 0.98 | 49 |
-| 5 | Open hand | 0.97 | 0.98 | 0.98 | 62 |
+| **0** | Closed fist | 1.00 | 1.00 | 1.00 | 54 |
+| **1** | One finger | 0.97 | 0.99 | 0.98 | 67 |
+| **2** | Two fingers | 0.98 | 0.95 | 0.96 | 57 |
+| **3** | Three fingers | 0.98 | 0.98 | 0.98 | 58 |
+| **4** | Four fingers | 0.98 | 0.98 | 0.98 | 49 |
+| **5** | Open hand | 0.97 | 0.98 | 0.98 | 62 |
 
-347 test images with a labelled sign, 347 detected, 0 missed, class accuracy 97.98%. Seven images out of 347 were read as the wrong sign.
+- **Gesture Classification Rate:** Out of 347 test images containing a labeled sign, **347 were detected** (0 missed detections) with **97.98% top-1 sign accuracy** (only 7 misclassified frames).
 
-Training curves, from `results.csv`:
+### Training Curves Summary (`results.csv`)
 
-| Metric | Last epoch | Best epoch |
+| Metric | Last Epoch (100) | Best Epoch (37) |
 | --- | --- | --- |
-| mAP@50 | 0.9829 | 0.9842 |
-| mAP@50-95 | 0.7825 | 0.7867 |
-| Precision | 0.9747 | 0.9795 |
-| Recall | 0.9588 | 0.9691 |
+| **mAP@50** | 0.9829 | **0.9842** |
+| **mAP@50-95** | 0.7825 | **0.7867** |
+| **Precision** | 0.9747 | **0.9795** |
+| **Recall** | 0.9588 | **0.9691** |
 
-## Classes and commands
+| Training & Validation Curves | Overfitting & Generalization Gap |
+| :---: | :---: |
+| ![Training Curves](results/fig7_training_curves.png) | ![Overfit Detector](results/fig7b_overfit_detector.png) |
 
-| ID | Gesture | Destination used in `pi_inference.py` |
-| --- | --- | --- |
-| 0 | Closed fist | Home position / Bed |
-| 1 | One finger | Bathroom |
-| 2 | Two fingers | Kitchen |
-| 3 | Three fingers | Front door |
-| 4 | Four fingers | Living room |
-| 5 | Open hand | Second floor ladder |
+| Per-Class Precision, Recall & mAP | Normalized Confusion Matrix |
+| :---: | :---: |
+| ![Per-Class Metrics](results/fig8_per_class_metrics.png) | ![Confusion Matrix](results/fig9_confusion_matrix.png) |
 
-The dataset card maps the same six gestures to robot commands instead (fist = emergency stop, one to four fingers = mode select, open hand = start mission). The Pi script in the notebook publishes a room destination; swap the `SIGN_TO_LOCATION` dictionary for the command set your robot expects.
+---
 
-## Pipeline
+## Error & Confidence Analysis
 
-The notebook runs end to end in 13 parts:
+Evaluating highest-confidence detections, failure cases, and confidence score calibration across the held-out test set:
 
-1. **Environment and GPU check.** Reports the PyTorch and CUDA build, GPU count and memory, then finds the dataset and reads the class list from `data.yaml`.
-2. **Dataset validation.** Pairs every image with its label file, counts annotations, flags missing labels, corrupt images and empty label files.
-3. **Exploratory data analysis.** Class distribution, box width and height histograms, box centre heatmap, boxes per image.
-4. **Annotation quality audit.** Draws Roboflow boxes over samples of every class and checks for invalid coordinates.
-5. **Stratified 80/10/10 split** at image level, then a hash check for duplicates across splits.
-6. **Augmentation strategy** built for an indoor elder-care setting.
-7. **YAML configuration** written for the split.
-8. **Training** of YOLOv8n on both T4 GPUs.
-9. **Training curves** read back from `results.csv`.
-10. **Evaluation** on validation and test: mAP, precision, recall, per-class AP, confusion matrix.
-11. **Error analysis.** Highest and lowest confidence predictions, including the mistakes.
-12. **Export** to ONNX for desktop and NCNN for the Pi, with a speed benchmark.
-13. **Raspberry Pi inference script**, written out as `pi_inference.py`.
+| Highest-Confidence Detections | Failure Cases & Low-Confidence Detections |
+| :---: | :---: |
+| ![Best Predictions](results/fig10a_best_predictions.png) | ![Worst Predictions](results/fig10b_worst_predictions.png) |
 
-## Dataset
+![Confidence Analysis](results/fig10c_confidence_analysis.png)
 
-Roboflow export "Fingers Counting-04", uploaded to Kaggle as [Fingers_Count_detection_YoloV8](https://www.kaggle.com/datasets/mohamedaelkhateb05/fingers-count-detection-yolov8). 5,216 images captured with a USB webcam at 640x480 and stretched to 640x640, YOLO text labels with normalised boxes, 6 classes.
+*(Additional Ultralytics training plots—`BoxF1_curve.png`, `BoxPR_curve.png`, and validation batch grids—are archived in [`results/yolo_logs/`](results/yolo_logs/).)*
 
-What the notebook measures on the export it loads:
+---
 
-| Item | Value |
+## Classes and Robot Commands
+
+| ID | Gesture | Destination in `pi_inference.py` | Alternative Robot Mode Mapping |
+| --- | --- | --- | --- |
+| **0** | Closed fist | Home position / Bed | Emergency Stop |
+| **1** | One finger | Bathroom | Mode 1 |
+| **2** | Two fingers | Kitchen | Mode 2 |
+| **3** | Three fingers | Front door | Mode 3 |
+| **4** | Four fingers | Living room | Mode 4 |
+| **5** | Open hand | Second floor ladder | Start Mission |
+
+To adapt the pipeline to a different command set, update the `SIGN_TO_LOCATION` dictionary inside `pi_inference.py`.
+
+---
+
+## Dataset & Exploratory Diagnostics
+
+Built from the Roboflow export **"Fingers Counting-04"** ([Kaggle Dataset](https://www.kaggle.com/datasets/mohamedaelkhateb05/fingers-count-detection-yolov8)), captured on a USB webcam at `640 × 480` and resized to `640 × 640` with normalized YOLO bounding-box annotations.
+
+| Metric | Value |
 | --- | --- |
-| Images read by the loader | 4,138 |
-| Valid image and label pairs | 3,515 |
-| Bounding boxes | 3,592 |
-| Background images (empty label files) | 623 |
-| Average boxes per image | 1.02 |
-| Imbalance ratio (largest class / smallest) | 1.35 |
+| **Images read by loader** | 4,138 |
+| **Valid image–label pairs** | 3,515 (2,812 Train / 351 Val / 352 Test) |
+| **Total bounding boxes** | 3,592 (1.02 boxes/image avg) |
+| **Background images (empty labels)** | 623 |
+| **Class imbalance ratio (max / min)** | 1.35 |
 
-Boxes per class: 0 = 599, 1 = 681, 2 = 583, 3 = 601, 4 = 503, 5 = 625.
+**Boxes per class:** `0` = 599 · `1` = 681 · `2` = 583 · `3` = 601 · `4` = 503 · `5` = 625.  
+**Data leakage check:** Perceptual/file hash verification confirmed **0 duplicate images** shared across train, validation, and test splits.
 
-The split is stratified at image level by dominant class: 2,812 train, 351 validation, 352 test. The hash check found zero images shared between splits.
+| Class Balance | Bounding Box Geometry & Heatmap |
+| :---: | :---: |
+| ![Class Distribution](results/fig1_class_distribution.png) | ![BBox Analysis](results/fig2_bbox_analysis.png) |
 
-## Training setup
+| Image Quality Diagnostics | Ground-Truth Annotation Audit |
+| :---: | :---: |
+| ![Image Quality](results/fig3_image_quality.png) | ![Annotation Check](results/fig4_annotation_check.png) |
 
-| Setting | Value |
+| Stratified 80/10/10 Split | Indoor Augmentation Previews |
+| :---: | :---: |
+| ![Split Distribution](results/fig5_split_distribution.png) | ![Augmentation](results/fig6_augmentation.png) |
+
+---
+
+## Training Setup & Pipeline
+
+The notebook executes end-to-end in 13 reproducible stages:
+1. **Environment & GPU check** → 2. **Dataset pairing & validation** → 3. **Exploratory data analysis** → 4. **Annotation audit** → 5. **Stratified 80/10/10 split & hash deduplication** → 6. **Domain-specific augmentation** → 7. **YAML generation** → 8. **Multi-GPU YOLOv8n training** → 9. **Learning curve extraction** → 10. **Val/Test evaluation** → 11. **Error & confidence analysis** → 12. **ONNX & NCNN export + latency benchmark** → 13. **`pi_inference.py` generation**.
+
+| Hyperparameter | Value |
 | --- | --- |
-| Model | YOLOv8n, 3,157,200 parameters |
-| Input size | 320 x 320 |
-| Batch size | 64 across 2 GPUs |
-| Epochs | 100, early stopping patience 20 |
-| Optimizer | AdamW, lr0 0.001, lrf 0.005, weight decay 0.0005 |
-| Warmup | 5 epochs |
-| Precision | AMP mixed precision |
-| Seed | 42 |
+| **Architecture** | YOLOv8n (`3,157,200` parameters) |
+| **Input Resolution** | `320 × 320` |
+| **Batch Size** | `64` (across 2× T4 GPUs) |
+| **Epochs / Early Stopping** | `100` epochs (`patience = 20`, best at epoch 37) |
+| **Optimizer & LR** | `AdamW` (`lr0 = 0.001`, `lrf = 0.005`, `weight_decay = 0.0005`, `warmup = 5` epochs) |
+| **Precision & Seed** | AMP Mixed Precision · Seed `42` |
 
-Augmentation is chosen around one rule: **no horizontal or vertical flips.** A mirrored hand changes which sign it is, so flipping would train the model on wrong labels. Everything else targets a home environment: rotation up to 20 degrees, translation 0.15, scale 0.4, shear 5, HSV shift for dim rooms and warm lamps, and random erasing for rings and partial occlusion. Mosaic, mixup and copy-paste are off, since they would mix two signs into one image.
+**Augmentation Design:** Horizontal and vertical flips are **explicitly disabled** (`fliplr = 0.0`, `flipud = 0.0`), and multi-image mixing (`mosaic`, `mixup`, `copy_paste`) is turned off so single-hand sign semantics remain intact. Geometric and photometric robustness is achieved using rotation (`±20°`), translation (`0.15`), scaling (`0.4`), shear (`5°`), HSV lighting shifts (for dim rooms and warm indoor lamps), and random erasing (simulating rings and partial occlusion).
 
-## Export and deployment
+---
 
-- **ONNX** (`best.onnx`, 11.6 MB) for desktop testing.
-- **NCNN** (`best_ncnn_model/`) for the Raspberry Pi 4 CPU.
-- **`pi_inference.py`** runs a camera loop, gates on confidence 0.45, and holds a sign for 20 frames (about 1.5 seconds) before it publishes a destination, so a hand passing through frame does not trigger a move.
+## Export & Edge Deployment
+
+- **ONNX (`weights/best.onnx`, 11.6 MB):** Cross-platform desktop verification.
+- **NCNN (`weights/best_ncnn_model/`):** Quantized/optimized graph for low-latency CPU inference on Raspberry Pi 4.
+- **Temporal Stability (`pi_inference.py`):** Filters detections at `conf >= 0.45` and requires a sign to persist across **20 consecutive frames (~1.5 s)** before publishing a room destination, preventing accidental triggers when a hand passes across the camera.
 
 ```bash
 pip install ultralytics opencv-python
-python pi_inference.py --model ./best_ncnn_model --camera 0
-```
+python pi_inference.py --model ./weights/best_ncnn_model --camera 0
 
 
 ## 📁 Repository Structure
@@ -149,7 +173,7 @@ Fingers_Count_Detection/
     ├── best.pt                          # Best PyTorch checkpoint
     ├── best.onnx                        # Exported ONNX model
     └── best_ncnn_model/                 # Exported NCNN model (.param, .bin, metadata.yaml)
-
+```text
 
 ## Run it
 
