@@ -138,12 +138,13 @@ flowchart LR
 
     subgraph Runtime["2. Real-Time Inference (Raspberry Pi 4 Model B)"]
         E --> F[USB Webcam Stream]
-        F --> G[NCNN Inference<br/>conf ≥ 0.45]
-        G -->|Class 0–5| H{Held for<br/>20 frames?}
+        F --> G[NCNN Inference<br/>conf >= 0.45]
+        G -->|Class 0-5| H{Held for<br/>20 frames?}
         H -->|No| F
         H -->|Yes ~1.5s| I[Publish Robot<br/>Destination Command]
     end
-    
+```
+
 | Hyperparameter | Value |
 | --- | --- |
 | **Architecture** | YOLOv8n (`3,157,200` parameters) |
