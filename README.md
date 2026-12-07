@@ -141,11 +141,10 @@ The notebook executes end-to-end in 13 reproducible stages:
 - **ONNX (`weights/best.onnx`, 11.6 MB):** Cross-platform desktop verification.
 - **NCNN (`weights/best_ncnn_model/`):** Quantized/optimized graph for low-latency CPU inference on Raspberry Pi 4.
 - **Temporal Stability (`pi_inference.py`):** Filters detections at `conf >= 0.45` and requires a sign to persist across **20 consecutive frames (~1.5 s)** before publishing a room destination, preventing accidental triggers when a hand passes across the camera.
-
 ```bash
 pip install ultralytics opencv-python
 python pi_inference.py --model ./weights/best_ncnn_model --camera 0
-```bash
+```
 
 ## 📁 Repository Structure
 
@@ -160,7 +159,7 @@ Fingers_Count_Detection/
 │   ├── fig3_image_quality.png           # Resolution, brightness, and sharpness diagnostics
 │   ├── fig4_annotation_check.png        # Ground-truth bounding box visual verification
 │   ├── fig5_split_distribution.png      # Train / Validation / Test split breakdown
-│   ├── fig6_augmentation.png            # Mosaic & geometric augmentation previews
+│   ├── fig6_augmentation.png            # Flip-free geometric & HSV augmentation previews
 │   ├── fig7_training_curves.png         # Loss & mAP progression across epochs
 │   ├── fig7b_overfit_detector.png       # Train vs. validation generalization gap analysis
 │   ├── fig8_per_class_metrics.png       # Per-class Precision, Recall, and mAP@50
@@ -173,7 +172,7 @@ Fingers_Count_Detection/
     ├── best.pt                          # Best PyTorch checkpoint
     ├── best.onnx                        # Exported ONNX model
     └── best_ncnn_model/                 # Exported NCNN model (.param, .bin, metadata.yaml)
-```text
+```
 
 ## Run it
 
@@ -194,5 +193,3 @@ Fingers_Count_Detection/
 MIT, see [LICENSE](LICENSE).
 
 Dataset built with Roboflow and published on Kaggle. Vision module for the Elder Helper mobile robot project.
-
-
