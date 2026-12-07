@@ -125,6 +125,25 @@ Once the Roboflow baseline accuracy was validated, the dataset was exported to *
 The notebook executes end-to-end in 13 reproducible stages:
 1. **Environment & GPU check** → 2. **Dataset pairing & validation** → 3. **Exploratory data analysis** → 4. **Annotation audit** → 5. **Stratified 80/10/10 split & hash deduplication** → 6. **Domain-specific augmentation** → 7. **YAML generation** → 8. **Multi-GPU YOLOv8n training** → 9. **Learning curve extraction** → 10. **Val/Test evaluation** → 11. **Error & confidence analysis** → 12. **ONNX & NCNN export + latency benchmark** → 13. **`pi_inference.py` generation**.
 
+## How the pipeline runs
+
+```mermaid
+flowchart LR
+    subgraph Training["1. Dataset & Training (Roboflow → Kaggle)"]
+        A[Roboflow Dataset<br/>5,216 images · 6 classes] --> B[Validation & EDA<br/>Hash deduplication]
+        B --> C[Stratified 80/10/10 Split<br/>Flip-safe indoor augs]
+        C --> D[YOLOv8n Training<br/>320×320 · 2× T4 GPUs]
+        D --> E[Export Weights<br/>best.pt · best.onnx · NCNN]
+    end
+
+    subgraph Runtime["2. Real-Time Inference (Raspberry Pi 4 Model B)"]
+        E --> F[USB Webcam Stream]
+        F --> G[NCNN Inference<br/>conf ≥ 0.45]
+        G -->|Class 0–5| H{Held for<br/>20 frames?}
+        H -->|No| F
+        H -->|Yes ~1.5s| I[Publish Robot<br/>Destination Command]
+    end
+    
 | Hyperparameter | Value |
 | --- | --- |
 | **Architecture** | YOLOv8n (`3,157,200` parameters) |
