@@ -145,7 +145,7 @@ The notebook executes end-to-end in 13 reproducible stages:
 ```bash
 pip install ultralytics opencv-python
 python pi_inference.py --model ./weights/best_ncnn_model --camera 0
-
+```bash
 
 ## 📁 Repository Structure
 
