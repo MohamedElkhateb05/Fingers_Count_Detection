@@ -194,9 +194,3 @@ Fingers_Count_Detection/
 MIT, see [LICENSE](LICENSE).
 
 Dataset built with Roboflow and published on Kaggle. Vision module for the Elder Helper mobile robot project.
-
-## License and credits
-
-MIT, see [LICENSE](LICENSE).
-
-Dataset built with Roboflow and published on Kaggle. Vision module for the Elder Helper mobile robot project.
