@@ -1,0 +1,12 @@
+names:
+- '0'
+- '1'
+- '2'
+- '3'
+- '4'
+- '5'
+nc: 6
+path: /kaggle/working/hand_sign_detection
+test: images/test
+train: images/train
+val: images/val
